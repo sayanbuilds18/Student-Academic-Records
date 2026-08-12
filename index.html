@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System - APEX Database Dashboard</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS Styles -->
+    <link rel="stylesheet" href="frontend_assets/custom_style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <i class="fas fa-database"></i>
+                    <span>APEX StudentHub</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-label">Academic Modules</div>
+                <ul class="nav-list">
+                    <li>
+                        <button class="nav-item-btn active" data-view="dashboard">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item-btn" data-view="students">
+                            <i class="fas fa-user-graduate"></i>
+                            <span>Manage Students</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item-btn" data-view="subjects">
+                            <i class="fas fa-book"></i>
+                            <span>Courses & Subjects</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item-btn" data-view="attendance">
+                            <i class="fas fa-calendar-check"></i>
+                            <span>Attendance Entry</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item-btn" data-view="marks">
+                            <i class="fas fa-edit"></i>
+                            <span>Marks Entry</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button class="nav-item-btn" data-view="reportcard">
+                            <i class="fas fa-file-invoice"></i>
+                            <span>Report Cards</span>
+                        </button>
+                    </li>
+                </ul>
+                
+                <div class="nav-label">System Tools</div>
+                <ul class="nav-list">
+                    <li>
+                        <button class="nav-item-btn" data-view="inspector">
+                            <i class="fas fa-search"></i>
+                            <span>Database Inspector</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Prof. Arnab</span>
+                    <span class="user-role">Faculty Administrator</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="app-main">
+            
+            <!-- App Header -->
+            <header class="app-header">
+                <div class="header-title" id="current-view-title">Dashboard Overview</div>
+                <div class="header-actions">
+                    <span class="header-status-badge">Database: Active</span>
+                    <button class="btn btn-secondary btn-sm" onclick="resetDatabase()">
+                        <i class="fas fa-sync-alt"></i> Reset DB
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Dynamic View Contents -->
+            <div class="app-content">
+                
+                <!-- Toast Container -->
+                <div class="notification-container" id="toast-container"></div>
+                
+                <!-- VIEW 1: DASHBOARD -->
+                <section class="view-section active" id="dashboard-view">
+                    <h1 class="section-title">College Admin Dashboard</h1>
+                    <p class="section-desc">Key metrics and statistics pulled directly from the student database tables.</p>
+                    
+                    <!-- Statistics Grid -->
+                    <div class="stats-grid">
+                        <div class="glass-card stat-card">
+                            <div class="stat-content">
+                                <span class="stat-label">Total Enrolled</span>
+                                <span class="stat-value" id="stat-students">5</span>
+                            </div>
+                            <div class="stat-icon icon-blue">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card stat-card">
+                            <div class="stat-content">
+                                <span class="stat-label">Courses Offered</span>
+                                <span class="stat-value" id="stat-courses">2</span>
+                            </div>
+                            <div class="stat-icon icon-gold">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card stat-card">
+                            <div class="stat-content">
+                                <span class="stat-label">Class Avg Marks</span>
+                                <span class="stat-value" id="stat-percentage">85.4%</span>
+                            </div>
+                            <div class="stat-icon icon-green">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card stat-card">
+                            <div class="stat-content">
+                                <span class="stat-label">Attendance Rate</span>
+                                <span class="stat-value" id="stat-attendance">86%</span>
+                            </div>
+                            <div class="stat-icon icon-red">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts / Distribution Row -->
+                    <div class="dashboard-row">
+                        <!-- Grade distribution chart -->
+                        <div class="glass-card" style="padding: 24px;">
+                            <div style="margin-bottom: 20px;">
+                                <h3 class="card-title">Grade Distribution</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-secondary);">Count of students categorized by letter grades (calculated by triggers)</p>
+                            </div>
+                            <div class="chart-container" id="grade-chart-bars">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                        
+                        <!-- Attendance circular chart -->
+                        <div class="glass-card" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <h3 class="card-title">Attendance Rate</h3>
+                                <p style="font-size: 0.8rem; color: var(--text-secondary);">Overall ratio of present days</p>
+                            </div>
+                            
+                            <div class="gpa-circle">
+                                <svg width="120" height="120" viewBox="0 0 120 120">
+                                    <circle class="gpa-circle-bg" cx="60" cy="60" r="45"></circle>
+                                    <circle class="gpa-circle-value" id="attendance-circle-fill" cx="60" cy="60" r="45"></circle>
+                                </svg>
+                                <div class="gpa-text-container">
+                                    <span class="gpa-big-text"><i class="fas fa-check"></i></span>
+                                    <div class="gpa-lbl">Active</div>
+                                </div>
+                            </div>
+                            
+                            <div style="text-align: center; font-size: 0.85rem; color: var(--text-secondary);">
+                                System averages syncs on every attendance submit.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent logs -->
+                    <div class="glass-card" style="padding: 24px;">
+                        <h3 class="card-title" style="margin-bottom: 16px;">Recent Database Operations</h3>
+                        <ul id="recent-activity-list" style="padding-left: 0;">
+                            <!-- Populated dynamically -->
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- VIEW 2: STUDENTS -->
+                <section class="view-section" id="students-view">
+                    <h1 class="section-title">Student Registry</h1>
+                    <p class="section-desc">Create, view, and manage student registration records in the database.</p>
+                    
+                    <div style="display: grid; grid-template-columns: 350px 1fr; gap: 24px; align-items: start;">
+                        <!-- Registration Form -->
+                        <div class="glass-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Register Student</h3>
+                            </div>
+                            <form id="add-student-form" class="card-body">
+                                <div style="display: flex; flex-direction: column; gap: 16px;">
+                                    <div class="form-group">
+                                        <label for="student-name-input">Full Name</label>
+                                        <input type="text" id="student-name-input" placeholder="e.g. Aarav Sharma" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="student-roll-input">Roll Number (Unique)</label>
+                                        <input type="text" id="student-roll-input" placeholder="e.g. CSE-2024-004" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="student-course-select">Program / Course</label>
+                                        <select id="student-course-select">
+                                            <!-- Populated dynamically -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="student-semester-select">Current Semester</label>
+                                        <select id="student-semester-select">
+                                            <option value="1">Semester 1</option>
+                                            <option value="2">Semester 2</option>
+                                            <option value="3">Semester 3</option>
+                                            <option value="4" selected>Semester 4</option>
+                                            <option value="5">Semester 5</option>
+                                            <option value="6">Semester 6</option>
+                                            <option value="7">Semester 7</option>
+                                            <option value="8">Semester 8</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary" style="margin-top: 8px;">
+                                        <i class="fas fa-plus"></i> Save to Database
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Students Grid -->
+                        <div class="glass-card" style="padding: 24px;">
+                            <h3 class="card-title" style="margin-bottom: 16px;">Registered Students</h3>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Roll No</th>
+                                            <th>Full Name</th>
+                                            <th>Course</th>
+                                            <th>Semester</th>
+                                            <th style="width: 80px;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="students-table-body">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- VIEW 3: COURSES & SUBJECTS -->
+                <section class="view-section" id="subjects-view">
+                    <h1 class="section-title">Curriculum Structure</h1>
+                    <p class="section-desc">View departments, courses, and syllabus subjects containing academic guidelines.</p>
+                    
+                    <div id="subjects-list">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+                
+                <!-- VIEW 4: ATTENDANCE ENTRY -->
+                <section class="view-section" id="attendance-view">
+                    <h1 class="section-title">Faculty Attendance Ledger</h1>
+                    <p class="section-desc">Record class attendance for subjects in interactive tables.</p>
+                    
+                    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+                        <h3 class="card-title" style="margin-bottom: 16px;">Select Class Subject</h3>
+                        <form id="attendance-selector-form" style="display: flex; gap: 16px; align-items: flex-end;">
+                            <div class="form-group" style="flex: 2;">
+                                <label for="attendance-subject-select">Subject</label>
+                                <select id="attendance-subject-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label for="attendance-date-input">Attendance Date</label>
+                                <input type="date" id="attendance-date-input" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Load Roll Call
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Roll Call Grid -->
+                    <div class="glass-card" id="attendance-grid-container" style="padding: 24px; display: none;">
+                        <h3 class="card-title" style="margin-bottom: 16px;">Roll Call Grid</h3>
+                        <div class="table-container" style="margin-bottom: 20px;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Student Name</th>
+                                        <th>Semester</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-grid-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button class="btn btn-success" id="save-attendance-btn">
+                                <i class="fas fa-save"></i> Save Attendance Records
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- VIEW 5: MARKS ENTRY -->
+                <section class="view-section" id="marks-view">
+                    <h1 class="section-title">Faculty Gradebook Grid</h1>
+                    <p class="section-desc">Enter test scores. Submitting automatically triggers calculations using our PL/SQL database procedures.</p>
+                    
+                    <div class="glass-card" style="padding: 24px; margin-bottom: 24px;">
+                        <h3 class="card-title" style="margin-bottom: 16px;">Select Grading Subject</h3>
+                        <form id="marks-selector-form" style="display: flex; gap: 16px; align-items: flex-end;">
+                            <div class="form-group" style="flex: 1;">
+                                <label for="marks-subject-select">Subject</label>
+                                <select id="marks-subject-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Open Marksheet
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Marksheet Interactive Grid -->
+                    <div class="glass-card" id="marks-grid-container" style="padding: 24px; display: none;">
+                        <h3 class="card-title" style="margin-bottom: 16px;">Interactive Marksheet Grid</h3>
+                        <div class="table-container" style="margin-bottom: 20px;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Roll Number</th>
+                                        <th>Student Name</th>
+                                        <th>Obtained Marks</th>
+                                        <th>Percentage Score</th>
+                                        <th>Calculated Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="marks-grid-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button class="btn btn-success" id="save-marks-btn">
+                                <i class="fas fa-save"></i> Save Marks & Calculate Grades
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- VIEW 6: REPORT CARDS -->
+                <section class="view-section" id="reportcard-view">
+                    <h1 class="section-title">Semester Report Card compiler</h1>
+                    <p class="section-desc">Compile final records by running the cursors and mathematical algorithms of our database system.</p>
+                    
+                    <div class="glass-card" style="padding: 24px; margin-bottom: 32px;">
+                        <h3 class="card-title" style="margin-bottom: 16px;">Compile Student Transcript</h3>
+                        <form id="rc-selector-form" style="display: flex; gap: 16px; align-items: flex-end;">
+                            <div class="form-group" style="flex: 2;">
+                                <label for="rc-student-select">Student Name</label>
+                                <select id="rc-student-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group" style="flex: 1;">
+                                <label for="rc-semester-select">Target Semester</label>
+                                <select id="rc-semester-select">
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4" selected>Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                    <option value="7">Semester 7</option>
+                                    <option value="8">Semester 8</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-cogs"></i> Run GENERATE_REPORT_CARD
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Report Card Document -->
+                    <div id="report-card-container" style="display: none; position: relative;">
+                        
+                        <div style="display: flex; justify-content: flex-end; margin-bottom: 16px; max-width: 750px; margin-left: auto; margin-right: auto;">
+                            <button class="btn btn-secondary btn-sm" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print Transcript
+                            </button>
+                        </div>
+                        
+                        <div class="report-card-paper">
+                            <!-- Watermark background -->
+                            <div class="report-watermark">PASSED</div>
+                            
+                            <div class="report-header">
+                                <h2>Government Engineering College</h2>
+                                <p>OFFICIAL SEMESTER GRADE REPORT</p>
+                            </div>
+                            
+                            <div class="report-details-bar">
+                                <div class="detail-item"><strong>Student Name:</strong> <span id="rc-paper-student-name">Aarav Sharma</span></div>
+                                <div class="detail-item"><strong>Roll Number:</strong> <span id="rc-paper-roll-no">CSE-2024-001</span></div>
+                                <div class="detail-item"><strong>Program:</strong> <span id="rc-paper-course">B.Tech Computer Science</span></div>
+                                <div class="detail-item"><strong>Session Period:</strong> <span id="rc-paper-semester">Semester 4</span></div>
+                            </div>
+                            
+                            <table class="report-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 100px;">Subject Code</th>
+                                        <th>Subject Title</th>
+                                        <th style="text-align: center; width: 120px;">Obtained Marks</th>
+                                        <th style="text-align: center; width: 120px;">Percentage Score</th>
+                                        <th style="text-align: center; width: 100px;">Letter Grade</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rc-paper-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                            
+                            <div class="report-summary-bar">
+                                <div>Average Semester Percentage: <strong id="rc-paper-overall-percent">85.7%</strong></div>
+                                <div>Overall Class Grade: <strong id="rc-paper-overall-grade" style="color: var(--color-success);">B</strong></div>
+                            </div>
+                            
+                            <div class="report-footer">
+                                <p>This document is generated automatically by the Oracle database system using stored triggers and procedures.</p>
+                                <p style="margin-top: 10px; font-size: 0.7rem;">GEC Academic Registry &bull; Verified Authenticity Key: SECURE_PL_SQL_KEY_4329</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- VIEW 7: DATABASE INSPECTOR -->
+                <section class="view-section" id="inspector-view">
+                    <h1 class="section-title">Oracle Schema Inspector</h1>
+                    <p class="section-desc">Select a table to inspect live records in local storage and view the official Oracle SQL table definitions.</p>
+                    
+                    <!-- Table tab selectors -->
+                    <div class="db-tab-controls">
+                        <button class="db-tab-btn active" data-table="STUDENTS">STUDENTS</button>
+                        <button class="db-tab-btn" data-table="DEPARTMENTS">DEPARTMENTS</button>
+                        <button class="db-tab-btn" data-table="COURSES">COURSES</button>
+                        <button class="db-tab-btn" data-table="SUBJECTS">SUBJECTS</button>
+                        <button class="db-tab-btn" data-table="ATTENDANCE">ATTENDANCE</button>
+                        <button class="db-tab-btn" data-table="MARKS">MARKS</button>
+                        <button class="db-tab-btn" data-table="RESULTS">RESULTS</button>
+                        <button class="db-tab-btn" data-table="REPORT_CARDS">REPORT_CARDS</button>
+                    </div>
+                    
+                    <div class="db-inspector-content">
+                        <!-- Table visualizer -->
+                        <div class="glass-card" style="padding: 24px; overflow: hidden;">
+                            <h3 class="card-title" style="margin-bottom: 16px;">Live Table Records</h3>
+                            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                                <table>
+                                    <thead>
+                                        <tr id="inspector-table-header">
+                                            <!-- Headers loaded dynamically -->
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inspector-table-body">
+                                        <!-- Rows loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Schema definition info -->
+                        <div class="glass-card" style="padding: 24px;">
+                            <h3 class="card-title" style="margin-bottom: 16px;">Oracle Constraints & Description</h3>
+                            <div style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary);">
+                                <ul style="margin-bottom: 16px; padding-left: 20px;">
+                                    <li>Data types are explicitly set to Oracle formats (e.g. <code>NUMBER</code>, <code>VARCHAR2(N)</code>).</li>
+                                    <li>Primary and Foreign keys establish referential integrity.</li>
+                                    <li>All deletions cascade automatically to prevent orphan rows.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Persistent PL/SQL & SQL Console Panel (At bottom of views) -->
+                <article class="sql-inspector-panel">
+                    <header class="inspector-header">
+                        <div class="inspector-title">
+                            <i class="fas fa-terminal"></i>
+                            <span>PL/SQL Database Monitor Console</span>
+                        </div>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">Matches active action in UI</span>
+                    </header>
+                    <pre class="inspector-code"><code id="inspector-code-block">-- SQL Console initialized. Ready to execute transactions.</code></pre>
+                </article>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom JavaScript Logic -->
+    <script src="frontend_assets/custom_logic.js"></script>
+</body>
+</html>

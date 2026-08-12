@@ -1,0 +1,21 @@
+{
+  "name": "student-management-system",
+  "version": "1.0.0",
+  "description": "Full-stack Student Management System with Node.js, Express, and Oracle Database integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check src/config/db.js && node --check src/routes/auth.js && node --check src/routes/admin.js && node --check src/routes/teacher.js && node --check src/routes/student.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "oracledb": "^6.3.0"
+  },
+  "author": "",
+  "license": "ISC"
+}
